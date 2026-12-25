@@ -196,6 +196,8 @@ kbd,.keycap{display:inline-grid;place-items:center;min-width:25px;height:25px;pa
 #hud-progress-rivals{position:absolute;inset:0;pointer-events:none}
 #hud-progress-rivals i{position:absolute;top:50%;left:0%;width:10px;height:10px;margin-top:-5px;margin-left:-5px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45);transition:left .12s linear}
 .pos-chip b{color:var(--gold)}
+.js-landscape.is-landscape{border-color:var(--teal);color:var(--teal-soft);background:rgba(25,199,184,.18)}
+.levels-garage-btn{flex:none;padding:9px 14px}
 #hud-progress-dot{position:absolute;top:50%;left:0%;width:15px;height:15px;margin-top:-7.5px;margin-left:-7.5px;border-radius:50%;background:var(--gold);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4);transition:left .12s linear}
 .bonus-chip{border-radius:999px;padding:4px 11px;font-family:var(--font);font-size:9px;font-weight:800;letter-spacing:.1em;background:rgba(255,210,63,.16);border:1px solid rgba(255,210,63,.4);color:#ffe995;opacity:0;transform:translateY(-4px) scale(.92);transition:.25s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
 .bonus-chip.show{opacity:1;transform:none}
@@ -485,6 +487,9 @@ body.touch-mode .key-hint{display:none}
           <button class="btn btn-ghost btn-icon js-sound" type="button" aria-label="Toggle sound">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path class="sound-wave" d="M16 8.5a5 5 0 0 1 0 7"/><path class="sound-wave" d="M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="sound-slash" d="M16 9l5 6M21 9l-5 6"/></svg>
           </button>
+          <button class="btn btn-ghost btn-icon js-landscape" type="button" aria-label="Toggle mobile landscape mode" title="Landscape Mode">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10v4M17 10v4"/></svg>
+          </button>
         </div>
       </div>
 
@@ -516,6 +521,10 @@ body.touch-mode .key-hint{display:none}
           <span class="eyebrow">PICK YOUR DESCENT</span>
           <h2>Mountain Trails</h2>
         </div>
+        <button class="btn btn-ghost btn-wide levels-garage-btn" id="btn-levels-garage" type="button" aria-label="Choose bike">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4.2 4.2 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4.2 4.2 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6z"/></svg>
+          <span>BIKE</span>
+        </button>
         <div class="stars-total glass" aria-label="Total stars">
           <span class="star-ico on" aria-hidden="true"></span><b id="levels-stars">0</b><small>/ 15</small>
         </div>
@@ -549,6 +558,9 @@ body.touch-mode .key-hint{display:none}
         <div class="bonus-chip" id="hud-bonus">FLIP BONUS <b>+0.0s</b></div>
       </div>
       <div class="hud-right">
+        <button class="btn btn-icon btn-hud js-landscape" type="button" aria-label="Toggle mobile landscape mode" title="Landscape Mode">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10v4M17 10v4"/></svg>
+        </button>
         <button class="btn btn-icon btn-hud js-sound" type="button" aria-label="Toggle sound">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path class="sound-wave" d="M16 8.5a5 5 0 0 1 0 7"/><path class="sound-wave" d="M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="sound-slash" d="M16 9l5 6M21 9l-5 6"/></svg>
         </button>
@@ -622,6 +634,9 @@ body.touch-mode .key-hint{display:none}
           <button class="btn btn-ghost btn-wide" id="btn-restart" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg><span>RESTART</span>
           </button>
+          <button class="btn btn-ghost btn-wide" id="btn-pause-garage" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4.2 4.2 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4.2 4.2 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6z"/></svg><span>BIKE</span>
+          </button>
           <button class="btn btn-ghost btn-wide" id="btn-pause-levels" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>TRAILS</span>
           </button>
@@ -661,6 +676,9 @@ body.touch-mode .key-hint{display:none}
         <div class="modal-row">
           <button class="btn btn-ghost btn-wide" id="btn-complete-retry" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg><span>RIDE AGAIN</span>
+          </button>
+          <button class="btn btn-ghost btn-wide" id="btn-complete-garage" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4.2 4.2 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4.2 4.2 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6z"/></svg><span>BIKE</span>
           </button>
           <button class="btn btn-ghost btn-wide" id="btn-complete-levels" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>ALL TRAILS</span>
@@ -2186,7 +2204,7 @@ function drawBackdrop(t, scrollX, horizon, theme) {
 /* ---------- screen-space snow, used everywhere ---------- */
 const SNOWFLAKES = (() => {
   const rng = mulberry32(8088), arr = [];
-  for (let i = 0; i < 150; i++) {
+  for (let i = 0; i < 75; i++) {
     const z = 0.35 + rng() * 0.9;
     arr.push({ u: rng(), v: rng(), z, ph: rng() * TAU, wob: 0.6 + rng() * 1.6, fall: 26 + z * 46, wind: 12 + z * 26 });
   }
@@ -2202,7 +2220,7 @@ function drawSnowfall(t, intensity = 1, alphaMul = 1) {
     const y = ((f.v * (H + pad * 2) + t * speed) % (H + pad * 2)) - pad;
     const x = (((f.u * (W + pad * 2) + t * f.wind + Math.sin(t * f.wob + f.ph) * 26 * f.z) % (W + pad * 2)) + (W + pad * 2)) % (W + pad * 2) - pad;
     const size = (1.0 + f.z * 2.6) * (H / 720 + 0.25);
-    ctx.globalAlpha = (0.28 + f.z * 0.5) * alphaMul;
+    ctx.globalAlpha = (0.20 + f.z * 0.36) * alphaMul;
     ctx.fillStyle = '#f4fbff';
     ctx.beginPath(); ctx.arc(x, y, size, 0, TAU); ctx.fill();
     if (f.z > 1.05) {
@@ -4520,7 +4538,7 @@ function cacheDom() {
   el.crashFlash = $('crashFlash'); el.finishFlash = $('finishFlash');
   el.screenMenu = $('screen-menu'); el.screenLevels = $('screen-levels'); el.screenHud = $('screen-hud');
   el.btnPlay = $('btn-play'); el.menuPlayKicker = $('menu-play-kicker'); el.menuPlayLabel = $('menu-play-label');
-  el.btnLevels = $('btn-levels'); el.btnGarage = $('btn-garage'); el.overlayGarage = $('overlay-garage');
+  el.btnLevels = $('btn-levels'); el.btnGarage = $('btn-garage'); el.btnLevelsGarage = $('btn-levels-garage'); el.overlayGarage = $('overlay-garage');
   el.bikeGrid = $('bikeGrid'); el.btnGarageClose = $('btn-garage-close');
   el.menuStars = $('menu-stars'); el.menuUnlocked = $('menu-unlocked');
   el.menuBest = $('menu-best'); el.menuHint = $('menuHint');
@@ -4532,12 +4550,12 @@ function cacheDom() {
   el.hudToast = $('hud-toast'); el.hudMsg = $('hud-msg'); el.keyHint = $('keyHint'); el.touchLayer = $('touchLayer');
   el.overlayPause = $('overlay-pause'); el.pauseSub = $('pauseSub'); el.pauseTime = $('pauseTime');
   el.pauseFlips = $('pauseFlips'); el.pauseBonus = $('pauseBonus');
-  el.btnResume = $('btn-resume'); el.btnRestart = $('btn-restart'); el.btnPauseLevels = $('btn-pause-levels');
+  el.btnResume = $('btn-resume'); el.btnRestart = $('btn-restart'); el.btnPauseGarage = $('btn-pause-garage'); el.btnPauseLevels = $('btn-pause-levels');
   el.overlayComplete = $('overlay-complete'); el.completeRibbon = $('completeRibbon'); el.completeTitle = $('completeTitle');
   el.completeStars = $('completeStars'); el.completeNewBest = $('completeNewBest'); el.completeTime = $('completeTime');
   el.completeRide = $('completeRide'); el.completeBonus = $('completeBonus'); el.completeFinal = $('completeFinal');
   el.completeGoals = $('completeGoals'); el.btnNext = $('btn-next'); el.btnNextLabel = $('btn-next-label');
-  el.btnCompleteRetry = $('btn-complete-retry'); el.btnCompleteLevels = $('btn-complete-levels');
+  el.btnCompleteRetry = $('btn-complete-retry'); el.btnCompleteGarage = $('btn-complete-garage'); el.btnCompleteLevels = $('btn-complete-levels');
 }
 
 function pad2(n) { return String(n).padStart(2, '0'); }
@@ -4578,6 +4596,48 @@ function blurFocus() {
 function applySoundUI() {
   document.body.classList.toggle('sound-off', !save.sound);
   AudioEngine.setEnabled(save.sound);
+}
+function applyLandscapeUI() {
+  const active = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  $$('.js-landscape').forEach((btn) => btn.classList.toggle('is-landscape', active));
+}
+async function toggleLandscape() {
+  const root = document.documentElement;
+  const isFull = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  if (!isFull) {
+    try {
+      if (root.requestFullscreen) await root.requestFullscreen();
+      else if (root.webkitRequestFullscreen) await root.webkitRequestFullscreen();
+      if (screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock('landscape');
+      } else if (Game.screen === 'game') {
+        showToast('ROTATE DEVICE FOR LANDSCAPE', '', 2.0);
+      }
+    } catch (err) {
+      if (Game.screen === 'game') showToast('ROTATE DEVICE FOR LANDSCAPE', '', 2.0);
+    }
+  } else {
+    try {
+      if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+    } catch (err) { /* ignore */ }
+  }
+  applyLandscapeUI();
+  onResize();
+}
+function bindLandscapeButtons() {
+  $$('.js-landscape').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      AudioEngine.resume();
+      AudioEngine.sfx('click');
+      toggleLandscape();
+      try { btn.blur(); } catch (err) { /* ignore */ }
+    });
+  });
+  document.addEventListener('fullscreenchange', applyLandscapeUI);
+  document.addEventListener('webkitfullscreenchange', applyLandscapeUI);
+  applyLandscapeUI();
 }
 function bindSoundButtons() {
   $$('.js-sound').forEach((btn) => {
@@ -4734,8 +4794,9 @@ function renderBikeGrid() {
   }).join('');
   drawGaragePreviews(0.45);
 }
-function openGarage() {
-  if (Game.screen !== 'menu') return;
+let garageReturnTo = 'menu';
+function openGarage(returnTo) {
+  garageReturnTo = returnTo || Game.screen || 'menu';
   hideAllModals();
   renderBikeGrid();
   el.overlayGarage.hidden = false;
@@ -4747,7 +4808,9 @@ function closeGarage() {
   stopGarageAnim();
   if (el.overlayGarage) el.overlayGarage.hidden = true;
   blurFocus();
-  refreshMenu();
+  if (garageReturnTo === 'pause' && el.overlayPause) el.overlayPause.hidden = false;
+  else if (garageReturnTo === 'complete' && el.overlayComplete) el.overlayComplete.hidden = false;
+  else refreshMenu();
 }
 function selectBike(id) {
   if (BIKE_IDS.indexOf(id) < 0) return;
@@ -5562,7 +5625,12 @@ function bindUi() {
   el.btnGarage.addEventListener('click', () => {
     AudioEngine.resume();
     AudioEngine.sfx('click');
-    openGarage();
+    openGarage('menu');
+  });
+  el.btnLevelsGarage.addEventListener('click', () => {
+    AudioEngine.resume();
+    AudioEngine.sfx('click');
+    openGarage('levels');
   });
   el.bikeGrid.addEventListener('click', (e) => {
     const card = e.target.closest ? e.target.closest('.bike-card') : null;
@@ -5614,6 +5682,10 @@ function bindUi() {
     AudioEngine.sfx('click');
     startLevel(Game.levelIdx);
   });
+  el.btnPauseGarage.addEventListener('click', () => {
+    AudioEngine.sfx('click');
+    openGarage('pause');
+  });
   el.btnPauseLevels.addEventListener('click', () => {
     AudioEngine.sfx('back');
     showLevels();
@@ -5629,11 +5701,16 @@ function bindUi() {
     AudioEngine.sfx('click');
     startLevel(Game.levelIdx);
   });
+  el.btnCompleteGarage.addEventListener('click', () => {
+    AudioEngine.sfx('click');
+    openGarage('complete');
+  });
   el.btnCompleteLevels.addEventListener('click', () => {
     AudioEngine.sfx('back');
     showLevels();
   });
   bindSoundButtons();
+  bindLandscapeButtons();
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {

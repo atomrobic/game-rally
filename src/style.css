@@ -187,6 +187,8 @@ kbd,.keycap{display:inline-grid;place-items:center;min-width:25px;height:25px;pa
 #hud-progress-rivals{position:absolute;inset:0;pointer-events:none}
 #hud-progress-rivals i{position:absolute;top:50%;left:0%;width:10px;height:10px;margin-top:-5px;margin-left:-5px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45);transition:left .12s linear}
 .pos-chip b{color:var(--gold)}
+.js-landscape.is-landscape{border-color:var(--teal);color:var(--teal-soft);background:rgba(25,199,184,.18)}
+.levels-garage-btn{flex:none;padding:9px 14px}
 #hud-progress-dot{position:absolute;top:50%;left:0%;width:15px;height:15px;margin-top:-7.5px;margin-left:-7.5px;border-radius:50%;background:var(--gold);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4);transition:left .12s linear}
 .bonus-chip{border-radius:999px;padding:4px 11px;font-family:var(--font);font-size:9px;font-weight:800;letter-spacing:.1em;background:rgba(255,210,63,.16);border:1px solid rgba(255,210,63,.4);color:#ffe995;opacity:0;transform:translateY(-4px) scale(.92);transition:.25s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
 .bonus-chip.show{opacity:1;transform:none}

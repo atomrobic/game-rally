@@ -407,7 +407,7 @@ function drawBackdrop(t, scrollX, horizon, theme) {
 /* ---------- screen-space snow, used everywhere ---------- */
 const SNOWFLAKES = (() => {
   const rng = mulberry32(8088), arr = [];
-  for (let i = 0; i < 150; i++) {
+  for (let i = 0; i < 75; i++) {
     const z = 0.35 + rng() * 0.9;
     arr.push({ u: rng(), v: rng(), z, ph: rng() * TAU, wob: 0.6 + rng() * 1.6, fall: 26 + z * 46, wind: 12 + z * 26 });
   }
@@ -423,7 +423,7 @@ function drawSnowfall(t, intensity = 1, alphaMul = 1) {
     const y = ((f.v * (H + pad * 2) + t * speed) % (H + pad * 2)) - pad;
     const x = (((f.u * (W + pad * 2) + t * f.wind + Math.sin(t * f.wob + f.ph) * 26 * f.z) % (W + pad * 2)) + (W + pad * 2)) % (W + pad * 2) - pad;
     const size = (1.0 + f.z * 2.6) * (H / 720 + 0.25);
-    ctx.globalAlpha = (0.28 + f.z * 0.5) * alphaMul;
+    ctx.globalAlpha = (0.20 + f.z * 0.36) * alphaMul;
     ctx.fillStyle = '#f4fbff';
     ctx.beginPath(); ctx.arc(x, y, size, 0, TAU); ctx.fill();
     if (f.z > 1.05) {

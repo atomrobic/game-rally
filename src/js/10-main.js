@@ -30,7 +30,7 @@ function cacheDom() {
   el.crashFlash = $('crashFlash'); el.finishFlash = $('finishFlash');
   el.screenMenu = $('screen-menu'); el.screenLevels = $('screen-levels'); el.screenHud = $('screen-hud');
   el.btnPlay = $('btn-play'); el.menuPlayKicker = $('menu-play-kicker'); el.menuPlayLabel = $('menu-play-label');
-  el.btnLevels = $('btn-levels'); el.btnGarage = $('btn-garage'); el.overlayGarage = $('overlay-garage');
+  el.btnLevels = $('btn-levels'); el.btnGarage = $('btn-garage'); el.btnLevelsGarage = $('btn-levels-garage'); el.overlayGarage = $('overlay-garage');
   el.bikeGrid = $('bikeGrid'); el.btnGarageClose = $('btn-garage-close');
   el.menuStars = $('menu-stars'); el.menuUnlocked = $('menu-unlocked');
   el.menuBest = $('menu-best'); el.menuHint = $('menuHint');
@@ -42,12 +42,12 @@ function cacheDom() {
   el.hudToast = $('hud-toast'); el.hudMsg = $('hud-msg'); el.keyHint = $('keyHint'); el.touchLayer = $('touchLayer');
   el.overlayPause = $('overlay-pause'); el.pauseSub = $('pauseSub'); el.pauseTime = $('pauseTime');
   el.pauseFlips = $('pauseFlips'); el.pauseBonus = $('pauseBonus');
-  el.btnResume = $('btn-resume'); el.btnRestart = $('btn-restart'); el.btnPauseLevels = $('btn-pause-levels');
+  el.btnResume = $('btn-resume'); el.btnRestart = $('btn-restart'); el.btnPauseGarage = $('btn-pause-garage'); el.btnPauseLevels = $('btn-pause-levels');
   el.overlayComplete = $('overlay-complete'); el.completeRibbon = $('completeRibbon'); el.completeTitle = $('completeTitle');
   el.completeStars = $('completeStars'); el.completeNewBest = $('completeNewBest'); el.completeTime = $('completeTime');
   el.completeRide = $('completeRide'); el.completeBonus = $('completeBonus'); el.completeFinal = $('completeFinal');
   el.completeGoals = $('completeGoals'); el.btnNext = $('btn-next'); el.btnNextLabel = $('btn-next-label');
-  el.btnCompleteRetry = $('btn-complete-retry'); el.btnCompleteLevels = $('btn-complete-levels');
+  el.btnCompleteRetry = $('btn-complete-retry'); el.btnCompleteGarage = $('btn-complete-garage'); el.btnCompleteLevels = $('btn-complete-levels');
 }
 
 function pad2(n) { return String(n).padStart(2, '0'); }
@@ -88,6 +88,48 @@ function blurFocus() {
 function applySoundUI() {
   document.body.classList.toggle('sound-off', !save.sound);
   AudioEngine.setEnabled(save.sound);
+}
+function applyLandscapeUI() {
+  const active = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  $$('.js-landscape').forEach((btn) => btn.classList.toggle('is-landscape', active));
+}
+async function toggleLandscape() {
+  const root = document.documentElement;
+  const isFull = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  if (!isFull) {
+    try {
+      if (root.requestFullscreen) await root.requestFullscreen();
+      else if (root.webkitRequestFullscreen) await root.webkitRequestFullscreen();
+      if (screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock('landscape');
+      } else if (Game.screen === 'game') {
+        showToast('ROTATE DEVICE FOR LANDSCAPE', '', 2.0);
+      }
+    } catch (err) {
+      if (Game.screen === 'game') showToast('ROTATE DEVICE FOR LANDSCAPE', '', 2.0);
+    }
+  } else {
+    try {
+      if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+    } catch (err) { /* ignore */ }
+  }
+  applyLandscapeUI();
+  onResize();
+}
+function bindLandscapeButtons() {
+  $$('.js-landscape').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      AudioEngine.resume();
+      AudioEngine.sfx('click');
+      toggleLandscape();
+      try { btn.blur(); } catch (err) { /* ignore */ }
+    });
+  });
+  document.addEventListener('fullscreenchange', applyLandscapeUI);
+  document.addEventListener('webkitfullscreenchange', applyLandscapeUI);
+  applyLandscapeUI();
 }
 function bindSoundButtons() {
   $$('.js-sound').forEach((btn) => {
@@ -244,8 +286,9 @@ function renderBikeGrid() {
   }).join('');
   drawGaragePreviews(0.45);
 }
-function openGarage() {
-  if (Game.screen !== 'menu') return;
+let garageReturnTo = 'menu';
+function openGarage(returnTo) {
+  garageReturnTo = returnTo || Game.screen || 'menu';
   hideAllModals();
   renderBikeGrid();
   el.overlayGarage.hidden = false;
@@ -257,7 +300,9 @@ function closeGarage() {
   stopGarageAnim();
   if (el.overlayGarage) el.overlayGarage.hidden = true;
   blurFocus();
-  refreshMenu();
+  if (garageReturnTo === 'pause' && el.overlayPause) el.overlayPause.hidden = false;
+  else if (garageReturnTo === 'complete' && el.overlayComplete) el.overlayComplete.hidden = false;
+  else refreshMenu();
 }
 function selectBike(id) {
   if (BIKE_IDS.indexOf(id) < 0) return;
@@ -1072,7 +1117,12 @@ function bindUi() {
   el.btnGarage.addEventListener('click', () => {
     AudioEngine.resume();
     AudioEngine.sfx('click');
-    openGarage();
+    openGarage('menu');
+  });
+  el.btnLevelsGarage.addEventListener('click', () => {
+    AudioEngine.resume();
+    AudioEngine.sfx('click');
+    openGarage('levels');
   });
   el.bikeGrid.addEventListener('click', (e) => {
     const card = e.target.closest ? e.target.closest('.bike-card') : null;
@@ -1124,6 +1174,10 @@ function bindUi() {
     AudioEngine.sfx('click');
     startLevel(Game.levelIdx);
   });
+  el.btnPauseGarage.addEventListener('click', () => {
+    AudioEngine.sfx('click');
+    openGarage('pause');
+  });
   el.btnPauseLevels.addEventListener('click', () => {
     AudioEngine.sfx('back');
     showLevels();
@@ -1139,11 +1193,16 @@ function bindUi() {
     AudioEngine.sfx('click');
     startLevel(Game.levelIdx);
   });
+  el.btnCompleteGarage.addEventListener('click', () => {
+    AudioEngine.sfx('click');
+    openGarage('complete');
+  });
   el.btnCompleteLevels.addEventListener('click', () => {
     AudioEngine.sfx('back');
     showLevels();
   });
   bindSoundButtons();
+  bindLandscapeButtons();
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
