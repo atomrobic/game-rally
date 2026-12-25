@@ -189,6 +189,10 @@ kbd,.keycap{display:inline-grid;place-items:center;min-width:25px;height:25px;pa
 .pos-chip b{color:var(--gold)}
 .js-landscape.is-landscape{border-color:var(--teal);color:var(--teal-soft);background:rgba(25,199,184,.18)}
 .levels-garage-btn{flex:none;padding:9px 14px}
+.landscape-card{max-width:360px;text-align:center}
+.rotate-ico{width:54px;height:54px;margin:0 auto 10px;border-radius:16px;display:grid;place-items:center;background:rgba(25,199,184,.16);border:1px solid rgba(126,244,232,.4);color:var(--teal-soft);animation:tiltPhone 2.2s ease-in-out infinite}
+.rotate-ico svg{width:28px;height:28px}
+@keyframes tiltPhone{0%,20%{transform:rotate(0deg)}50%,70%{transform:rotate(-90deg)}100%{transform:rotate(0deg)}}
 #hud-progress-dot{position:absolute;top:50%;left:0%;width:15px;height:15px;margin-top:-7.5px;margin-left:-7.5px;border-radius:50%;background:var(--gold);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4);transition:left .12s linear}
 .bonus-chip{border-radius:999px;padding:4px 11px;font-family:var(--font);font-size:9px;font-weight:800;letter-spacing:.1em;background:rgba(255,210,63,.16);border:1px solid rgba(255,210,63,.4);color:#ffe995;opacity:0;transform:translateY(-4px) scale(.92);transition:.25s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
 .bonus-chip.show{opacity:1;transform:none}

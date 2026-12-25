@@ -198,6 +198,10 @@ kbd,.keycap{display:inline-grid;place-items:center;min-width:25px;height:25px;pa
 .pos-chip b{color:var(--gold)}
 .js-landscape.is-landscape{border-color:var(--teal);color:var(--teal-soft);background:rgba(25,199,184,.18)}
 .levels-garage-btn{flex:none;padding:9px 14px}
+.landscape-card{max-width:360px;text-align:center}
+.rotate-ico{width:54px;height:54px;margin:0 auto 10px;border-radius:16px;display:grid;place-items:center;background:rgba(25,199,184,.16);border:1px solid rgba(126,244,232,.4);color:var(--teal-soft);animation:tiltPhone 2.2s ease-in-out infinite}
+.rotate-ico svg{width:28px;height:28px}
+@keyframes tiltPhone{0%,20%{transform:rotate(0deg)}50%,70%{transform:rotate(-90deg)}100%{transform:rotate(0deg)}}
 #hud-progress-dot{position:absolute;top:50%;left:0%;width:15px;height:15px;margin-top:-7.5px;margin-left:-7.5px;border-radius:50%;background:var(--gold);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4);transition:left .12s linear}
 .bonus-chip{border-radius:999px;padding:4px 11px;font-family:var(--font);font-size:9px;font-weight:800;letter-spacing:.1em;background:rgba(255,210,63,.16);border:1px solid rgba(255,210,63,.4);color:#ffe995;opacity:0;transform:translateY(-4px) scale(.92);transition:.25s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
 .bonus-chip.show{opacity:1;transform:none}
@@ -684,6 +688,27 @@ body.touch-mode .key-hint{display:none}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>ALL TRAILS</span>
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE LANDSCAPE PROMPT -->
+  <div id="overlay-landscape" class="modal landscape-modal" role="dialog" aria-modal="true" aria-labelledby="landscapeTitle" hidden>
+    <div class="modal-card landscape-card">
+      <div class="modal-glow"></div>
+      <div class="rotate-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 18h.01"/></svg>
+      </div>
+      <span class="eyebrow">BEST ON MOBILE</span>
+      <h2 id="landscapeTitle">Rotate to Landscape</h2>
+      <p class="modal-sub">Turn your phone sideways for wider trails and easier thumb controls.</p>
+      <div class="modal-actions">
+        <button class="btn btn-primary btn-lg" id="btn-landscape-go" type="button">
+          <span>SWITCH TO LANDSCAPE</span>
+        </button>
+        <button class="btn btn-ghost btn-wide" id="btn-landscape-dismiss" type="button">
+          <span>CONTINUE IN PORTRAIT</span>
+        </button>
       </div>
     </div>
   </div>
@@ -4660,6 +4685,7 @@ function cacheDom() {
   el.completeRide = $('completeRide'); el.completeBonus = $('completeBonus'); el.completeFinal = $('completeFinal');
   el.completeGoals = $('completeGoals'); el.btnNext = $('btn-next'); el.btnNextLabel = $('btn-next-label');
   el.btnCompleteRetry = $('btn-complete-retry'); el.btnCompleteGarage = $('btn-complete-garage'); el.btnCompleteLevels = $('btn-complete-levels');
+  el.overlayLandscape = $('overlay-landscape'); el.btnLandscapeGo = $('btn-landscape-go'); el.btnLandscapeDismiss = $('btn-landscape-dismiss');
 }
 
 function pad2(n) { return String(n).padStart(2, '0'); }
@@ -4701,6 +4727,13 @@ function applySoundUI() {
   document.body.classList.toggle('sound-off', !save.sound);
   AudioEngine.setEnabled(save.sound);
 }
+let landscapePromptDismissed = false;
+function checkLandscapePrompt() {
+  if (!el.overlayLandscape) return;
+  const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  const isPortrait = window.innerHeight > window.innerWidth;
+  el.overlayLandscape.hidden = !(isTouch && isPortrait && !landscapePromptDismissed && window.innerWidth <= 920);
+}
 function applyLandscapeUI() {
   const active = !!(document.fullscreenElement || document.webkitFullscreenElement);
   $$('.js-landscape').forEach((btn) => btn.classList.toggle('is-landscape', active));
@@ -4741,7 +4774,27 @@ function bindLandscapeButtons() {
   });
   document.addEventListener('fullscreenchange', applyLandscapeUI);
   document.addEventListener('webkitfullscreenchange', applyLandscapeUI);
+  window.addEventListener('resize', checkLandscapePrompt);
+  window.addEventListener('orientationchange', checkLandscapePrompt);
+  if (el.btnLandscapeGo) {
+    el.btnLandscapeGo.addEventListener('click', async () => {
+      AudioEngine.resume();
+      AudioEngine.sfx('click');
+      await toggleLandscape();
+      landscapePromptDismissed = true;
+      checkLandscapePrompt();
+    });
+  }
+  if (el.btnLandscapeDismiss) {
+    el.btnLandscapeDismiss.addEventListener('click', () => {
+      AudioEngine.resume();
+      AudioEngine.sfx('click');
+      landscapePromptDismissed = true;
+      checkLandscapePrompt();
+    });
+  }
   applyLandscapeUI();
+  checkLandscapePrompt();
 }
 function bindSoundButtons() {
   $$('.js-sound').forEach((btn) => {

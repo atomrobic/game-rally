@@ -48,6 +48,7 @@ function cacheDom() {
   el.completeRide = $('completeRide'); el.completeBonus = $('completeBonus'); el.completeFinal = $('completeFinal');
   el.completeGoals = $('completeGoals'); el.btnNext = $('btn-next'); el.btnNextLabel = $('btn-next-label');
   el.btnCompleteRetry = $('btn-complete-retry'); el.btnCompleteGarage = $('btn-complete-garage'); el.btnCompleteLevels = $('btn-complete-levels');
+  el.overlayLandscape = $('overlay-landscape'); el.btnLandscapeGo = $('btn-landscape-go'); el.btnLandscapeDismiss = $('btn-landscape-dismiss');
 }
 
 function pad2(n) { return String(n).padStart(2, '0'); }
@@ -89,6 +90,13 @@ function applySoundUI() {
   document.body.classList.toggle('sound-off', !save.sound);
   AudioEngine.setEnabled(save.sound);
 }
+let landscapePromptDismissed = false;
+function checkLandscapePrompt() {
+  if (!el.overlayLandscape) return;
+  const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  const isPortrait = window.innerHeight > window.innerWidth;
+  el.overlayLandscape.hidden = !(isTouch && isPortrait && !landscapePromptDismissed && window.innerWidth <= 920);
+}
 function applyLandscapeUI() {
   const active = !!(document.fullscreenElement || document.webkitFullscreenElement);
   $$('.js-landscape').forEach((btn) => btn.classList.toggle('is-landscape', active));
@@ -129,7 +137,27 @@ function bindLandscapeButtons() {
   });
   document.addEventListener('fullscreenchange', applyLandscapeUI);
   document.addEventListener('webkitfullscreenchange', applyLandscapeUI);
+  window.addEventListener('resize', checkLandscapePrompt);
+  window.addEventListener('orientationchange', checkLandscapePrompt);
+  if (el.btnLandscapeGo) {
+    el.btnLandscapeGo.addEventListener('click', async () => {
+      AudioEngine.resume();
+      AudioEngine.sfx('click');
+      await toggleLandscape();
+      landscapePromptDismissed = true;
+      checkLandscapePrompt();
+    });
+  }
+  if (el.btnLandscapeDismiss) {
+    el.btnLandscapeDismiss.addEventListener('click', () => {
+      AudioEngine.resume();
+      AudioEngine.sfx('click');
+      landscapePromptDismissed = true;
+      checkLandscapePrompt();
+    });
+  }
   applyLandscapeUI();
+  checkLandscapePrompt();
 }
 function bindSoundButtons() {
   $$('.js-sound').forEach((btn) => {
