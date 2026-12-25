@@ -989,7 +989,7 @@ class TrackBuilder {
     this.x = startX; this.y = startY;
     this.curSlope = 0;
     this.points = [{ x: startX, y: startY, mat: 'snow', kind: 'start' }];
-    this.chunks = []; this.gaps = []; this.bridges = []; this.features = [];
+    this.chunks = []; this.gaps = []; this.bridges = []; this.features = []; this.bulbs = [];
   }
 
   _ensurePoints() {
@@ -1043,7 +1043,14 @@ class TrackBuilder {
   kick(len, up, slopeEnd, opts) { return this.section(len, -up, Object.assign({ m0: 0, m1: -slopeEnd, kind: 'ramp' }, opts || {})); }
   land(len, drop, slopeStart, opts) { return this.section(len, drop, Object.assign({ m0: slopeStart, m1: 0, kind: 'landing' }, opts || {})); }
   whoops(len, amp, cycles, opts) { return this.section(len, (opts && opts.dy) || 0, Object.assign({ m0: 0, m1: 0, wave: amp, cycles, kind: 'whoops' }, opts || {})); }
-  ice(len, dy, opts) { return this.section(len, dy, Object.assign({ m0: 0, m1: 0, mat: 'ice', kind: 'ice' }, opts || {})); }
+  ice(len, dy, opts) {
+    const x0 = this.x, y0 = this.y;
+    const res = this.section(len, dy, Object.assign({ m0: 0, m1: 0, mat: 'snow', kind: 'hill' }, opts || {}));
+    const bx = x0 + len * 0.5;
+    const by = y0 + dy * 0.5 - 36;
+    this.bulbs.push({ x: bx, y: by, baseY: by, collected: false, phase: this.bulbs.length * 1.4 });
+    return res;
+  }
 
   gap(len, dy = 0, opts = {}) {
     this._finalizeChunk();
@@ -1175,9 +1182,15 @@ function buildLevel(spec) {
   let minY = Infinity, maxY = -Infinity;
   chunks.forEach(ch => ch.points.forEach(p => { if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y; }));
 
+  const bulbs = b.bulbs.map((bl) => {
+    const gy = terrainYAt(bl.x);
+    const y = gy !== null ? gy - 36 : bl.y;
+    return { x: bl.x, y, baseY: y, collected: false, phase: bl.phase };
+  });
+
   const level = {
     spec, id: spec.id, seed: spec.seed || 1, chunks, gaps: b.gaps, bridges: b.bridges, features: b.features,
-    colliders, icicles, checkpoints, startX, finishX, endX, minY, maxY, killY: maxY + 520,
+    colliders, icicles, bulbs, checkpoints, startX, finishX, endX, minY, maxY, killY: maxY + 520,
     terrainYAt, slopeAt, startY: terrainYAt(startX), finishY: terrainYAt(finishX)
   };
 
@@ -1601,7 +1614,7 @@ function createBike(level, x, groundY, angle = 0) {
     rWheel: makeWheel(), fWheel: makeWheel(),
     contR: false, contF: false, ground: true,
     air: { active: false, time: 0, rot: 0, lastA: angle },
-    invuln: 0.25, prevVy: 0, frostSlow: 0
+    invuln: 0.25, prevVy: 0, frostSlow: 0, rainbow: 0
   };
 }
 function bikeLocal(bike, lx, ly) {
@@ -1690,6 +1703,7 @@ function stepPhysics(level, bike, ctrl, dt, ev) {
 
   if (bike.invuln > 0) bike.invuln -= dt;
   if (bike.frostSlow > 0) bike.frostSlow = Math.max(0, bike.frostSlow - dt);
+  if (bike.rainbow > 0) bike.rainbow = Math.max(0, bike.rainbow - dt);
 
   // gravity + air drag
   bike.vy += GRAVITY * dt;
@@ -3215,11 +3229,19 @@ function resetHazardsAfter(level, x) {
   for (const ic of level.icicles) {
     if (ic.triggerX > x - 24) resetIcicle(ic);
   }
+  if (level.bulbs) {
+    for (const bl of level.bulbs) {
+      if (bl.x > x - 24) bl.collected = false;
+    }
+  }
 }
 
 function resetAllHazards(level) {
   for (const br of level.bridges) resetBridge(br, false);
   for (const ic of level.icicles) resetIcicle(ic);
+  if (level.bulbs) {
+    for (const bl of level.bulbs) bl.collected = false;
+  }
 }
 
 function segNearCircle(ax, ay, bx, by, cx, cy, r) {
@@ -3271,6 +3293,19 @@ function updateHazards(level, bike, dt, out, opts = {}) {
       fp.x += fp.vx * dt; fp.y += fp.vy * dt; fp.rot += fp.vr * dt;
       fp.alpha = clamp(1.25 - fp.life / 0.95, 0, 1);
       if (fp.alpha <= 0 || fp.y > level.killY + 500) br.brokenAnim.splice(i, 1);
+    }
+  }
+
+  // ----- colour bulbs -----
+  if (!opts.noCrash && level.bulbs) {
+    for (const bl of level.bulbs) {
+      if (bl.collected) continue;
+      const dx = bl.x - bike.x, dy = bl.y - (bike.y - 16);
+      if (dx * dx + dy * dy <= 44 * 44) {
+        bl.collected = true;
+        bike.rainbow = 10.0;
+        out.events.push({ type: 'bulbCollect', bulb: bl });
+      }
     }
   }
 
@@ -3364,14 +3399,33 @@ function drawBikeWorld(c, bike, t, opts) {
     chill.addColorStop(1, 'rgba(90,210,255,0)');
     c.fillStyle = chill; c.beginPath(); c.arc(0, -14, 68, 0, TAU); c.fill();
   }
+  if (bike.rainbow > 0) {
+    const hue = Math.round((t * 260) % 360);
+    const aura = c.createRadialGradient(0, -14, 12, 0, -14, 78);
+    aura.addColorStop(0, 'hsla(' + hue + ',95%,62%,0.42)');
+    aura.addColorStop(0.55, 'hsla(' + ((hue + 120) % 360) + ',95%,58%,0.2)');
+    aura.addColorStop(1, 'hsla(' + ((hue + 240) % 360) + ',95%,55%,0)');
+    c.fillStyle = aura; c.beginPath(); c.arc(0, -14, 78, 0, TAU); c.fill();
+  }
   c.restore();
 
   /* ----- the machine (art tracks the physics suspension + wheel spin) ----- */
-  BIKE_ART.drawLocal(c, id, {
-    compR, compF,
-    rotR: bike.rWheel.rot, rotF: bike.fWheel.rot,
-    speed, time: t, grounded: false
-  });
+  if (bike.rainbow > 0) {
+    c.save();
+    c.filter = 'hue-rotate(' + Math.round((t * 280) % 360) + 'deg) saturate(1.85)';
+    BIKE_ART.drawLocal(c, id, {
+      compR, compF,
+      rotR: bike.rWheel.rot, rotF: bike.fWheel.rot,
+      speed, time: t, grounded: false
+    });
+    c.restore();
+  } else {
+    BIKE_ART.drawLocal(c, id, {
+      compR, compF,
+      rotR: bike.rWheel.rot, rotF: bike.fWheel.rot,
+      speed, time: t, grounded: false
+    });
+  }
 
   c.restore();
 }
@@ -4012,6 +4066,7 @@ function drawWorld(c, level, bike, view, t, opts) {
   }
 
   drawIcicleParts(c, level, view, t);
+  drawColorBulbs(c, level, view, t);
 
   if (opts.santa && opts.santa.active) drawSanta(c, opts.santa, t);
   if (opts.iceBalls && opts.iceBalls.length) drawIceBalls(c, opts.iceBalls, t);
@@ -4052,6 +4107,55 @@ function drawRivalTag(c, r) {
   c.fillStyle = '#ffffff';
   c.fillText(r.tag, x, y + 0.5);
   c.restore();
+}
+
+function drawColorBulbs(c, level, view, t) {
+  const bulbs = level.bulbs;
+  if (!bulbs || !bulbs.length) return;
+  for (let i = 0; i < bulbs.length; i++) {
+    const bl = bulbs[i];
+    if (bl.collected) continue;
+    if (bl.x < view.left - 60 || bl.x > view.right + 60) continue;
+    const by = bl.baseY + Math.sin(t * 3.8 + bl.phase) * 6;
+    bl.y = by;
+    const hue = Math.round((t * 160 + i * 90) % 360);
+    const hue2 = (hue + 110) % 360;
+
+    c.save();
+    c.translate(bl.x, by);
+
+    // rainbow outer glow
+    const g = c.createRadialGradient(0, 0, 2, 0, 0, 34);
+    g.addColorStop(0, 'hsla(' + hue + ',95%,65%,0.65)');
+    g.addColorStop(0.5, 'hsla(' + hue2 + ',95%,60%,0.25)');
+    g.addColorStop(1, 'hsla(' + hue2 + ',95%,55%,0)');
+    c.fillStyle = g;
+    c.beginPath(); c.arc(0, 0, 34, 0, TAU); c.fill();
+
+    // bulb screw cap
+    c.fillStyle = '#d7e2f0';
+    c.strokeStyle = '#1b1f27';
+    c.lineWidth = 1.4;
+    c.beginPath();
+    c.roundRect(-5, -17, 10, 7, 2);
+    c.fill();
+    c.stroke();
+
+    // glowing colourful glass dome
+    const dome = c.createRadialGradient(-3, -2, 1, 0, 1, 13);
+    dome.addColorStop(0, '#ffffff');
+    dome.addColorStop(0.45, 'hsl(' + hue + ',95%,62%)');
+    dome.addColorStop(1, 'hsl(' + hue2 + ',92%,48%)');
+    c.fillStyle = dome;
+    c.beginPath();
+    c.arc(0, 1, 12, 0, TAU);
+    c.fill();
+    c.strokeStyle = '#ffffff';
+    c.lineWidth = 1.5;
+    c.stroke();
+
+    c.restore();
+  }
 }
 
 function drawSanta(c, santa, t) {
@@ -5248,6 +5352,12 @@ function handleHazardEvents(events, quiet) {
       AudioEngine.sfx('shatter');
       spawnIcicleShatter(e.x, e.groundY);
       cam.shake = Math.max(cam.shake, e.hit ? 0.85 : 0.35);
+    } else if (e.type === 'bulbCollect') {
+      AudioEngine.sfx('flip');
+      spawnConfetti(e.bulb.x, e.bulb.y, 24, 150);
+      addFloatText(e.bulb.x, e.bulb.y - 34, 'FULL COLOUR!', '#ffe27a', 18, 1.35);
+      if (!quiet) showToast('COLOUR BULB! FULL COLOUR BIKE', 'gold', 1.8);
+      cam.shake = Math.max(cam.shake, 0.2);
     }
   }
 }
@@ -5484,6 +5594,14 @@ function stepGame(dt) {
       return;
     }
     spawnSnowSpray(bike, dt, 1);
+    if (bike.rainbow > 0 && Math.random() < dt * 26) {
+      const h = Math.round((Game.time * 260) % 360);
+      addParticle({
+        kind: 'spark', x: bike.x - 24 + rand(-10, 10), y: bike.y - 12 + rand(-14, 14),
+        vx: rand(-80, 40), vy: rand(-90, 20), g: 240, life: rand(0.28, 0.55),
+        size: rand(3, 5.5), col: 'hsl(' + h + ',95%,62%)', alpha: 1
+      });
+    }
     Game.keyHintAt += dt;
     if (Game.keyHintAt > 7 && !el.keyHint.classList.contains('fade')) el.keyHint.classList.add('fade');
   } else if (phase === 'crash') {

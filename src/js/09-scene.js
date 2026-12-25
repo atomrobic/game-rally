@@ -425,6 +425,7 @@ function drawWorld(c, level, bike, view, t, opts) {
   }
 
   drawIcicleParts(c, level, view, t);
+  drawColorBulbs(c, level, view, t);
 
   if (opts.santa && opts.santa.active) drawSanta(c, opts.santa, t);
   if (opts.iceBalls && opts.iceBalls.length) drawIceBalls(c, opts.iceBalls, t);
@@ -465,6 +466,55 @@ function drawRivalTag(c, r) {
   c.fillStyle = '#ffffff';
   c.fillText(r.tag, x, y + 0.5);
   c.restore();
+}
+
+function drawColorBulbs(c, level, view, t) {
+  const bulbs = level.bulbs;
+  if (!bulbs || !bulbs.length) return;
+  for (let i = 0; i < bulbs.length; i++) {
+    const bl = bulbs[i];
+    if (bl.collected) continue;
+    if (bl.x < view.left - 60 || bl.x > view.right + 60) continue;
+    const by = bl.baseY + Math.sin(t * 3.8 + bl.phase) * 6;
+    bl.y = by;
+    const hue = Math.round((t * 160 + i * 90) % 360);
+    const hue2 = (hue + 110) % 360;
+
+    c.save();
+    c.translate(bl.x, by);
+
+    // rainbow outer glow
+    const g = c.createRadialGradient(0, 0, 2, 0, 0, 34);
+    g.addColorStop(0, 'hsla(' + hue + ',95%,65%,0.65)');
+    g.addColorStop(0.5, 'hsla(' + hue2 + ',95%,60%,0.25)');
+    g.addColorStop(1, 'hsla(' + hue2 + ',95%,55%,0)');
+    c.fillStyle = g;
+    c.beginPath(); c.arc(0, 0, 34, 0, TAU); c.fill();
+
+    // bulb screw cap
+    c.fillStyle = '#d7e2f0';
+    c.strokeStyle = '#1b1f27';
+    c.lineWidth = 1.4;
+    c.beginPath();
+    c.roundRect(-5, -17, 10, 7, 2);
+    c.fill();
+    c.stroke();
+
+    // glowing colourful glass dome
+    const dome = c.createRadialGradient(-3, -2, 1, 0, 1, 13);
+    dome.addColorStop(0, '#ffffff');
+    dome.addColorStop(0.45, 'hsl(' + hue + ',95%,62%)');
+    dome.addColorStop(1, 'hsl(' + hue2 + ',92%,48%)');
+    c.fillStyle = dome;
+    c.beginPath();
+    c.arc(0, 1, 12, 0, TAU);
+    c.fill();
+    c.strokeStyle = '#ffffff';
+    c.lineWidth = 1.5;
+    c.stroke();
+
+    c.restore();
+  }
 }
 
 function drawSanta(c, santa, t) {

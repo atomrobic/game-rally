@@ -24,11 +24,19 @@ function resetHazardsAfter(level, x) {
   for (const ic of level.icicles) {
     if (ic.triggerX > x - 24) resetIcicle(ic);
   }
+  if (level.bulbs) {
+    for (const bl of level.bulbs) {
+      if (bl.x > x - 24) bl.collected = false;
+    }
+  }
 }
 
 function resetAllHazards(level) {
   for (const br of level.bridges) resetBridge(br, false);
   for (const ic of level.icicles) resetIcicle(ic);
+  if (level.bulbs) {
+    for (const bl of level.bulbs) bl.collected = false;
+  }
 }
 
 function segNearCircle(ax, ay, bx, by, cx, cy, r) {
@@ -80,6 +88,19 @@ function updateHazards(level, bike, dt, out, opts = {}) {
       fp.x += fp.vx * dt; fp.y += fp.vy * dt; fp.rot += fp.vr * dt;
       fp.alpha = clamp(1.25 - fp.life / 0.95, 0, 1);
       if (fp.alpha <= 0 || fp.y > level.killY + 500) br.brokenAnim.splice(i, 1);
+    }
+  }
+
+  // ----- colour bulbs -----
+  if (!opts.noCrash && level.bulbs) {
+    for (const bl of level.bulbs) {
+      if (bl.collected) continue;
+      const dx = bl.x - bike.x, dy = bl.y - (bike.y - 16);
+      if (dx * dx + dy * dy <= 44 * 44) {
+        bl.collected = true;
+        bike.rainbow = 10.0;
+        out.events.push({ type: 'bulbCollect', bulb: bl });
+      }
     }
   }
 

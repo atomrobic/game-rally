@@ -51,14 +51,33 @@ function drawBikeWorld(c, bike, t, opts) {
     chill.addColorStop(1, 'rgba(90,210,255,0)');
     c.fillStyle = chill; c.beginPath(); c.arc(0, -14, 68, 0, TAU); c.fill();
   }
+  if (bike.rainbow > 0) {
+    const hue = Math.round((t * 260) % 360);
+    const aura = c.createRadialGradient(0, -14, 12, 0, -14, 78);
+    aura.addColorStop(0, 'hsla(' + hue + ',95%,62%,0.42)');
+    aura.addColorStop(0.55, 'hsla(' + ((hue + 120) % 360) + ',95%,58%,0.2)');
+    aura.addColorStop(1, 'hsla(' + ((hue + 240) % 360) + ',95%,55%,0)');
+    c.fillStyle = aura; c.beginPath(); c.arc(0, -14, 78, 0, TAU); c.fill();
+  }
   c.restore();
 
   /* ----- the machine (art tracks the physics suspension + wheel spin) ----- */
-  BIKE_ART.drawLocal(c, id, {
-    compR, compF,
-    rotR: bike.rWheel.rot, rotF: bike.fWheel.rot,
-    speed, time: t, grounded: false
-  });
+  if (bike.rainbow > 0) {
+    c.save();
+    c.filter = 'hue-rotate(' + Math.round((t * 280) % 360) + 'deg) saturate(1.85)';
+    BIKE_ART.drawLocal(c, id, {
+      compR, compF,
+      rotR: bike.rWheel.rot, rotF: bike.fWheel.rot,
+      speed, time: t, grounded: false
+    });
+    c.restore();
+  } else {
+    BIKE_ART.drawLocal(c, id, {
+      compR, compF,
+      rotR: bike.rWheel.rot, rotF: bike.fWheel.rot,
+      speed, time: t, grounded: false
+    });
+  }
 
   c.restore();
 }

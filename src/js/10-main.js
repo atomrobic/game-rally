@@ -740,6 +740,12 @@ function handleHazardEvents(events, quiet) {
       AudioEngine.sfx('shatter');
       spawnIcicleShatter(e.x, e.groundY);
       cam.shake = Math.max(cam.shake, e.hit ? 0.85 : 0.35);
+    } else if (e.type === 'bulbCollect') {
+      AudioEngine.sfx('flip');
+      spawnConfetti(e.bulb.x, e.bulb.y, 24, 150);
+      addFloatText(e.bulb.x, e.bulb.y - 34, 'FULL COLOUR!', '#ffe27a', 18, 1.35);
+      if (!quiet) showToast('COLOUR BULB! FULL COLOUR BIKE', 'gold', 1.8);
+      cam.shake = Math.max(cam.shake, 0.2);
     }
   }
 }
@@ -976,6 +982,14 @@ function stepGame(dt) {
       return;
     }
     spawnSnowSpray(bike, dt, 1);
+    if (bike.rainbow > 0 && Math.random() < dt * 26) {
+      const h = Math.round((Game.time * 260) % 360);
+      addParticle({
+        kind: 'spark', x: bike.x - 24 + rand(-10, 10), y: bike.y - 12 + rand(-14, 14),
+        vx: rand(-80, 40), vy: rand(-90, 20), g: 240, life: rand(0.28, 0.55),
+        size: rand(3, 5.5), col: 'hsl(' + h + ',95%,62%)', alpha: 1
+      });
+    }
     Game.keyHintAt += dt;
     if (Game.keyHintAt > 7 && !el.keyHint.classList.contains('fade')) el.keyHint.classList.add('fade');
   } else if (phase === 'crash') {

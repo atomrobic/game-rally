@@ -30,7 +30,7 @@ function createBike(level, x, groundY, angle = 0) {
     rWheel: makeWheel(), fWheel: makeWheel(),
     contR: false, contF: false, ground: true,
     air: { active: false, time: 0, rot: 0, lastA: angle },
-    invuln: 0.25, prevVy: 0, frostSlow: 0
+    invuln: 0.25, prevVy: 0, frostSlow: 0, rainbow: 0
   };
 }
 function bikeLocal(bike, lx, ly) {
@@ -119,6 +119,7 @@ function stepPhysics(level, bike, ctrl, dt, ev) {
 
   if (bike.invuln > 0) bike.invuln -= dt;
   if (bike.frostSlow > 0) bike.frostSlow = Math.max(0, bike.frostSlow - dt);
+  if (bike.rainbow > 0) bike.rainbow = Math.max(0, bike.rainbow - dt);
 
   // gravity + air drag
   bike.vy += GRAVITY * dt;

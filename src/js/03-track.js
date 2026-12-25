@@ -7,7 +7,7 @@ class TrackBuilder {
     this.x = startX; this.y = startY;
     this.curSlope = 0;
     this.points = [{ x: startX, y: startY, mat: 'snow', kind: 'start' }];
-    this.chunks = []; this.gaps = []; this.bridges = []; this.features = [];
+    this.chunks = []; this.gaps = []; this.bridges = []; this.features = []; this.bulbs = [];
   }
 
   _ensurePoints() {
@@ -61,7 +61,14 @@ class TrackBuilder {
   kick(len, up, slopeEnd, opts) { return this.section(len, -up, Object.assign({ m0: 0, m1: -slopeEnd, kind: 'ramp' }, opts || {})); }
   land(len, drop, slopeStart, opts) { return this.section(len, drop, Object.assign({ m0: slopeStart, m1: 0, kind: 'landing' }, opts || {})); }
   whoops(len, amp, cycles, opts) { return this.section(len, (opts && opts.dy) || 0, Object.assign({ m0: 0, m1: 0, wave: amp, cycles, kind: 'whoops' }, opts || {})); }
-  ice(len, dy, opts) { return this.section(len, dy, Object.assign({ m0: 0, m1: 0, mat: 'ice', kind: 'ice' }, opts || {})); }
+  ice(len, dy, opts) {
+    const x0 = this.x, y0 = this.y;
+    const res = this.section(len, dy, Object.assign({ m0: 0, m1: 0, mat: 'snow', kind: 'hill' }, opts || {}));
+    const bx = x0 + len * 0.5;
+    const by = y0 + dy * 0.5 - 36;
+    this.bulbs.push({ x: bx, y: by, baseY: by, collected: false, phase: this.bulbs.length * 1.4 });
+    return res;
+  }
 
   gap(len, dy = 0, opts = {}) {
     this._finalizeChunk();
@@ -193,9 +200,15 @@ function buildLevel(spec) {
   let minY = Infinity, maxY = -Infinity;
   chunks.forEach(ch => ch.points.forEach(p => { if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y; }));
 
+  const bulbs = b.bulbs.map((bl) => {
+    const gy = terrainYAt(bl.x);
+    const y = gy !== null ? gy - 36 : bl.y;
+    return { x: bl.x, y, baseY: y, collected: false, phase: bl.phase };
+  });
+
   const level = {
     spec, id: spec.id, seed: spec.seed || 1, chunks, gaps: b.gaps, bridges: b.bridges, features: b.features,
-    colliders, icicles, checkpoints, startX, finishX, endX, minY, maxY, killY: maxY + 520,
+    colliders, icicles, bulbs, checkpoints, startX, finishX, endX, minY, maxY, killY: maxY + 520,
     terrainYAt, slopeAt, startY: terrainYAt(startX), finishY: terrainYAt(finishX)
   };
 
